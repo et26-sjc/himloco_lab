@@ -1,0 +1,285 @@
+{
+  "scope": "Engineering validation only; no convergence or hardware performance claim",
+  "cpu_tests": 20,
+  "integration": {
+    "status": "passed",
+    "task": "Unitree-Go1-Velocity-PD-Standing",
+    "num_envs": 32,
+    "policy": 45,
+    "history": 270,
+    "critic": 238,
+    "action": 12,
+    "joint_names": [
+      "FL_hip_joint",
+      "FR_hip_joint",
+      "RL_hip_joint",
+      "RR_hip_joint",
+      "FL_thigh_joint",
+      "FR_thigh_joint",
+      "RL_thigh_joint",
+      "RR_thigh_joint",
+      "FL_calf_joint",
+      "FR_calf_joint",
+      "RL_calf_joint",
+      "RR_calf_joint"
+    ],
+    "body_names": [
+      "trunk",
+      "FL_hip",
+      "FR_hip",
+      "RL_hip",
+      "RR_hip",
+      "FL_thigh",
+      "FR_thigh",
+      "RL_thigh",
+      "RR_thigh",
+      "FL_calf",
+      "FR_calf",
+      "RL_calf",
+      "RR_calf",
+      "FL_foot",
+      "FR_foot",
+      "RL_foot",
+      "RR_foot"
+    ],
+    "default_joint_pos": [
+      0.10000000149011612,
+      -0.10000000149011612,
+      0.10000000149011612,
+      -0.10000000149011612,
+      0.800000011920929,
+      0.800000011920929,
+      1.0,
+      1.0,
+      -1.5,
+      -1.5,
+      -1.5,
+      -1.5
+    ],
+    "actuator": "IdealPDActuator",
+    "actor_max_delta": 0.0043875426054000854,
+    "estimator_max_delta": 0.004567597061395645,
+    "jit_max_error": 2.9802322387695312e-08,
+    "onnx_max_error": 5.960464477539063e-08,
+    "timeout_count": 32,
+    "unit_tests": 7,
+    "standing_schedule_audit": {
+      "initial_standing_episodes": 3,
+      "motion_then_stop_count": 29,
+      "standing_steps_min": 108.0
+    }
+  },
+  "cli": {
+    "smoke32": {
+      "run": "logs/himloco_rsl_rl/go1_rough_pd_standing/2026-11-17_16-06-49_standing_smoke32",
+      "checkpoint": "logs/himloco_rsl_rl/go1_rough_pd_standing/2026-11-17_16-06-49_standing_smoke32/model_2.pt",
+      "iteration": 2,
+      "timesteps": 6400,
+      "ppo_optimizer_steps": [
+        40.0
+      ],
+      "estimator_optimizer_steps": [
+        40.0
+      ],
+      "metrics_iterations": [
+        1.0,
+        2.0
+      ],
+      "last_losses": {
+        "Loss/value_function": 0.3160475827753544,
+        "Loss/surrogate": -0.011629075731616468,
+        "Loss/Estimation Loss": 0.3051685571670532,
+        "Loss/Swap Loss": 0.1081505436450243,
+        "Loss/learning_rate": 1.5000000000000005e-05
+      },
+      "standing_metrics": {
+        "Episode/rew_standing_joint_pose": -0.049355726689100266,
+        "Episode_Reward/standing_joint_pose": -0.005615247413516045,
+        "Metrics/base_velocity/moving_error_vel_xy": 0.7121053338050842,
+        "Metrics/base_velocity/moving_error_vel_yaw": 1.5432387590408325,
+        "Metrics/base_velocity/standing_fraction": 0.7542503476142883,
+        "Metrics/base_velocity/standing_posture_l1": 1.7279478311538696,
+        "Metrics/base_velocity/standing_seconds": 1.6319999694824219
+      }
+    },
+    "smoke4096": {
+      "run": "logs/himloco_rsl_rl/go1_rough_pd_standing/2026-11-17_16-07-36_standing_smoke4096",
+      "checkpoint": "logs/himloco_rsl_rl/go1_rough_pd_standing/2026-11-17_16-07-36_standing_smoke4096/model_3.pt",
+      "iteration": 3,
+      "timesteps": 1228800,
+      "ppo_optimizer_steps": [
+        60.0
+      ],
+      "estimator_optimizer_steps": [
+        60.0
+      ],
+      "metrics_iterations": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "last_losses": {
+        "Loss/value_function": 0.14005048461258413,
+        "Loss/surrogate": -0.004454105466720648,
+        "Loss/Estimation Loss": 0.17570701017975807,
+        "Loss/Swap Loss": 0.10118901915848255,
+        "Loss/learning_rate": 0.0075937500000000015
+      },
+      "standing_metrics": {
+        "Episode/rew_standing_joint_pose": -0.02720784582197666,
+        "Episode_Reward/standing_joint_pose": -0.0056674242950975895,
+        "Metrics/base_velocity/moving_error_vel_xy": 0.8451734781265259,
+        "Metrics/base_velocity/moving_error_vel_yaw": 1.1801034212112427,
+        "Metrics/base_velocity/standing_fraction": 0.3931514322757721,
+        "Metrics/base_velocity/standing_posture_l1": 1.6286389827728271,
+        "Metrics/base_velocity/standing_seconds": 1.75762939453125
+      }
+    },
+    "resume4096": {
+      "run": "logs/himloco_rsl_rl/go1_rough_pd_standing/2026-11-17_16-09-02_standing_resume4096",
+      "checkpoint": "logs/himloco_rsl_rl/go1_rough_pd_standing/2026-11-17_16-09-02_standing_resume4096/model_4.pt",
+      "iteration": 4,
+      "timesteps": 1638400,
+      "ppo_optimizer_steps": [
+        80.0
+      ],
+      "estimator_optimizer_steps": [
+        80.0
+      ],
+      "metrics_iterations": [
+        4.0
+      ],
+      "last_losses": {
+        "Loss/value_function": 0.06734197363257408,
+        "Loss/surrogate": -0.006031381501816213,
+        "Loss/Estimation Loss": 0.16102474108338355,
+        "Loss/Swap Loss": 0.09816304184496402,
+        "Loss/learning_rate": 0.0044444444444444444
+      },
+      "standing_metrics": {
+        "Episode/rew_standing_joint_pose": -0.06344056129455566,
+        "Episode_Reward/standing_joint_pose": -0.0030544069595634937,
+        "Metrics/base_velocity/moving_error_vel_xy": 0.8383386135101318,
+        "Metrics/base_velocity/moving_error_vel_yaw": 1.15187406539917,
+        "Metrics/base_velocity/standing_fraction": 0.9636364579200745,
+        "Metrics/base_velocity/standing_posture_l1": 1.6549303531646729,
+        "Metrics/base_velocity/standing_seconds": 0.9335979223251343
+      }
+    }
+  },
+  "play": {
+    "headless": true,
+    "steps": 100,
+    "actor_input": 270
+  },
+  "export": {
+    "standalone_process": true,
+    "cases": {
+      "random_batch_1": {
+        "reloaded_pytorch": {
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "shape": [
+            1,
+            12
+          ]
+        },
+        "jit": {
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "shape": [
+            1,
+            12
+          ]
+        },
+        "onnx": {
+          "max_abs_error": 1.4901161193847656e-07,
+          "mean_abs_error": 4.408260068089476e-08,
+          "shape": [
+            1,
+            12
+          ]
+        }
+      },
+      "random_batch_7": {
+        "reloaded_pytorch": {
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "shape": [
+            7,
+            12
+          ]
+        },
+        "jit": {
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "shape": [
+            7,
+            12
+          ]
+        },
+        "onnx": {
+          "max_abs_error": 1.1920928955078125e-07,
+          "mean_abs_error": 2.279522881565299e-08,
+          "shape": [
+            7,
+            12
+          ]
+        }
+      },
+      "random_batch_64": {
+        "reloaded_pytorch": {
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "shape": [
+            64,
+            12
+          ]
+        },
+        "jit": {
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "shape": [
+            64,
+            12
+          ]
+        },
+        "onnx": {
+          "max_abs_error": 1.7881393432617188e-07,
+          "mean_abs_error": 2.3672933835428012e-08,
+          "shape": [
+            64,
+            12
+          ]
+        }
+      },
+      "real_rollout": {
+        "reloaded_pytorch": {
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "shape": [
+            32,
+            12
+          ]
+        },
+        "jit": {
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "shape": [
+            32,
+            12
+          ]
+        },
+        "onnx": {
+          "max_abs_error": 7.450580596923828e-08,
+          "mean_abs_error": 1.3824926092809164e-08,
+          "shape": [
+            32,
+            12
+          ]
+        }
+      }
+    }
+  },
+  "baseline_checkpoint_sha256": "3e2ec748f7657ac502334ce69e1275780ecf4cf63251c8afad7b25f5615b29f3"
+}

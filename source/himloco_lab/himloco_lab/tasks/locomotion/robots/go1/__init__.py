@@ -22,3 +22,14 @@ for suffix, config in (("", "Go1PDEnvCfg"), ("-Play", "Go1PDPlayEnvCfg")):
             "himloco_rsl_rl_cfg": "himloco_lab.tasks.locomotion.agents.himloco_rsl_rl_cfg:Go1PDPPORunnerCfg",
         },
     )
+
+for suffix, config in (("", "Go1PDStandingEnvCfg"), ("-Play", "Go1PDStandingPlayEnvCfg")):
+    gym.register(
+        id=f"Unitree-Go1-Velocity-PD-Standing{suffix}",
+        entry_point="himloco_lab.envs:HimlocoManagerBasedRLEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.standing_env_cfg:{config}",
+            "himloco_rsl_rl_cfg": "himloco_lab.tasks.locomotion.agents.himloco_rsl_rl_cfg:Go1PDStandingPPORunnerCfg",
+        },
+    )

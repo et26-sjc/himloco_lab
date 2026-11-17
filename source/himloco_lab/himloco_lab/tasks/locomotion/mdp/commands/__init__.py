@@ -1,2 +1,4 @@
 from .commands import UniformLevelVelocityCommand
 from .commands_cfg import UniformLevelVelocityCommandCfg
+from .standing_commands import StandingVelocityCommand
+from .standing_commands_cfg import StandingVelocityCommandCfg
