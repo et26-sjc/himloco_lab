@@ -62,6 +62,7 @@ class HIMOnPolicyRunner:
         self.policy_cfg = train_cfg["policy"]
         self.device = device
         self.env = env
+        self._curriculum_env = getattr(env, "unwrapped", env)
         
         # Determine observation dimensions
         if self.env.num_privileged_obs is not None:
@@ -151,6 +152,7 @@ class HIMOnPolicyRunner:
 
         start_iter = self.current_learning_iteration
         tot_iter = start_iter + num_learning_iterations
+        update_curriculum = getattr(self._curriculum_env, "update_training_curriculum", None)
         for it in range(start_iter, tot_iter):
             start = time.time()
             histogram_data = {'Distributions/actions': [], 'Distributions/values': []}
@@ -214,6 +216,7 @@ class HIMOnPolicyRunner:
             self.current_learning_iteration = it + 1
             self.tot_timesteps += self.num_steps_per_env * self.env.num_envs
             self.tot_time += collection_time + learn_time
+            curriculum_metrics = update_curriculum(self.current_learning_iteration) if update_curriculum else {}
             # log info
             if self.log_dir is not None:
                 self.log(locals())
@@ -273,6 +276,9 @@ class HIMOnPolicyRunner:
                         ep_string += f"""{f'Mean episode {key}:':>{pad}} {value:.4f}\n"""
         
         # -- Policy metrics
+        for key, value in sorted(locs.get("curriculum_metrics", {}).items()):
+            self.writer.add_scalar(key, value, self.current_learning_iteration)
+            ep_string += f"{key + ':':>{pad}} {value:.4f}\n"
         mean_std = self.alg.actor_critic.std.mean()
         fps = int(self.num_steps_per_env * self.env.num_envs / (locs['collection_time'] + locs['learn_time']))
 
@@ -374,6 +380,9 @@ class HIMOnPolicyRunner:
             'tot_time': self.tot_time,
             'wandb_run_id': self.wandb_run_id,
         }
+        curriculum_state = getattr(self._curriculum_env, "training_curriculum_state_dict", None)
+        if curriculum_state is not None:
+            saved_dict["training_curriculum"] = curriculum_state()
         torch.save(saved_dict, path)
         
         # Upload model to external logging service 
@@ -383,6 +392,9 @@ class HIMOnPolicyRunner:
 
     def load(self, path, load_optimizer=True):
         loaded_dict = torch.load(path, map_location=self.device, weights_only=True)
+        restore_curriculum = getattr(self._curriculum_env, "load_training_curriculum_state_dict", None)
+        if restore_curriculum is not None and load_optimizer and "training_curriculum" not in loaded_dict:
+            raise ValueError("Cannot resume Go1 standing curriculum training without its saved curriculum state.")
         self.alg.actor_critic.load_state_dict(loaded_dict['model_state_dict'])
         if load_optimizer:
             self.alg.optimizer.load_state_dict(loaded_dict['optimizer_state_dict'])
@@ -412,6 +424,10 @@ class HIMOnPolicyRunner:
                       'assumes the historical env/rollout dimensions stayed constant. Elapsed time is unavailable.')
             elif load_optimizer:
                 raise ValueError('Checkpoint lacks cumulative timesteps and source params; cannot resume accurate logs')
+        if restore_curriculum is not None and load_optimizer:
+            restore_curriculum(loaded_dict["training_curriculum"])
+            # The wrapper initializes once before load. Re-sample with the restored schedule.
+            self.env.reset()
         return loaded_dict['infos']
 
     def get_inference_policy(self, device=None):

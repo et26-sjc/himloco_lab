@@ -51,6 +51,16 @@ CASES = [
 ]
 
 
+def load_summary(contact_force_w, body_weight):
+    vertical = contact_force_w[..., 2].clamp_min(0.)
+    load = vertical / body_weight
+    pair_gap = (load[:, 0::2] - load[:, 1::2]).abs()
+    return dict(mean_vertical_force_N=vertical.mean(0).tolist(),
+                four_feet_ge_10pct_body_weight_fraction=float((load >= 0.10).all(-1).float().mean()),
+                front_rear_lr_gap_mean_pct_body_weight=(100. * pair_gap.mean(0)).tolist(),
+                front_rear_lr_gap_p95_pct_body_weight=(100. * pair_gap.quantile(0.95, dim=0)).tolist())
+
+
 class PostureEnv(HimlocoManagerBasedRLEnv):
     """Keep physical terminal samples instead of measuring the automatic reset."""
     def state(self):
@@ -190,6 +200,7 @@ def main():
         trace['settled_reference'] = {k: v.cpu() for k, v in settled.items()}
         output.mkdir(parents=True)
         torch.save(trace, output/'trace.pt')
+        body_weight = float(robot.data.body_mass.torch[0].sum()) * abs(cfg.sim.gravity[2])
         summary = []
         for index, (label, _) in enumerate(CASES):
             ids = trace['case_id'] == index
@@ -202,7 +213,8 @@ def main():
                 return trace[key][:, ids][valid]
             q = samples('q'); target = samples('target'); feet = samples('feet_body')
             ref = trace['q0'][ids][0]
-            contact = samples('contact_force').norm(dim=-1) > 1.
+            force = samples('contact_force')
+            contact = force.norm(dim=-1) > 1.
             tilt = torch.acos((-samples('gravity')[:, 2]).clamp(-1., 1.))
             velocity = samples('velocity')
             summary.append(dict(case=label, window_s=[start, end], effective_command=samples('command')[0].tolist(),
@@ -218,7 +230,8 @@ def main():
                 front_width_m=float((feet[:, 0, 1]-feet[:, 1, 1]).mean()),
                 rear_width_m=float((feet[:, 2, 1]-feet[:, 3, 1]).mean()),
                 foot_contact_fraction=contact.float().mean(0).tolist(),
-                mean_normal_force_N=samples('contact_force').norm(dim=-1).mean(0).tolist(),
+                mean_normal_force_N=force.norm(dim=-1).mean(0).tolist(),
+                foot_load=load_summary(force, body_weight),
                 all_body_normal_force_mean_N=dict(zip(base.scene['contact_forces'].body_names,
                     samples('all_body_normal_forces').norm(dim=-1).mean(0).tolist())),
                 contact_world_xy_speed_mean_m_s=[float(samples('foot_velocity_w')[:, i, :2].norm(dim=-1)[contact[:, i]].mean())
@@ -227,12 +240,16 @@ def main():
                 body_velocity_mean=velocity.mean(0).tolist(),
                 yaw_rate_mean=float(samples('omega')[:, 2].mean()),
                 tilt_peak_rad=float(tilt.max())))
+        zero_case = trace['case_id'] == 0
+        takeover = trace['valid'][:, zero_case] & (trace['time'][:, None] < 2.)
+        takeover_load = load_summary(trace['contact_force'][:, zero_case][takeover], body_weight)
         report = dict(checkpoint=audit['path'], checkpoint_sha256=hashlib.sha256(Path(args.checkpoint).read_bytes()).hexdigest(),
             seed=args.seed, replicas=args.replicas, physics='PhysX GPU', pd=[40., 1.], physics_dt=.005, policy_dt=.02,
             joint_names=robot.joint_names, foot_names=names, warmup_default_target_s=args.warmup,
-            duration_s=args.duration, min_planar_command_norm=term.cfg.min_command_norm,
+            duration_s=args.duration, min_planar_command_norm=term.cfg.min_command_norm, body_weight_N=body_weight,
+            zero_command_takeover=dict(window_s=[0., 2.], **takeover_load),
             command_tables=tables, results=summary,
-            scope='Noise/DR-free flat diagnostic. Four translated replicas are not independent seeds. '
+            scope='Noise/DR-free flat diagnostic. Translated replicas share one seed. '
                   'Warmup holds q0; no deployment RAMP or protection state machine is modeled. '
                   'Steady posture windows exclude start/stop transients. Feet are in root-link coordinates.')
         (output/'results.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')

@@ -8,6 +8,7 @@
 """Launch Isaac Sim Simulator first."""
 
 import argparse
+import hashlib
 import sys
 
 from isaaclab.app import AppLauncher
@@ -23,6 +24,8 @@ parser.add_argument(
     "--agent", type=str, default="himloco_rsl_rl_cfg", help="Name of the RL agent configuration entry point."
 )
 parser.add_argument("--seed", type=int, default=None, help="Seed used for the environment")
+parser.add_argument("--policy_init_seed", type=int, default=None,
+                    help="Optional independent seed for fresh policy initialization in paired experiments.")
 parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy training iterations.")
 parser.add_argument(
     "--distributed", action="store_true", default=False, help="Run training with multiple GPUs or nodes."
@@ -73,6 +76,8 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: HIMOnPolicyRunnerCfg):
     """Train with HimLoco RSL-RL agent."""
     # override configurations with non-hydra CLI arguments
     agent_cfg = cli_args.update_himloco_rsl_rl_cfg(agent_cfg, args_cli)
+    if agent_cfg.resume and args_cli.policy_init_seed is not None:
+        raise ValueError("--policy_init_seed applies to fresh training only")
     env_cfg.scene.num_envs = args_cli.num_envs if args_cli.num_envs is not None else env_cfg.scene.num_envs
     agent_cfg.max_iterations = (
         args_cli.max_iterations if args_cli.max_iterations is not None else agent_cfg.max_iterations
@@ -139,7 +144,18 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: HIMOnPolicyRunnerCfg):
                        else get_checkpoint_path(log_root_path, agent_cfg.load_run, agent_cfg.load_checkpoint))
 
     # create runner from HimLoco RSL-RL
-    runner = HIMOnPolicyRunner(env, agent_cfg.to_dict(), log_dir=log_dir, device=agent_cfg.device)
+    if args_cli.policy_init_seed is None:
+        runner = HIMOnPolicyRunner(env, agent_cfg.to_dict(), log_dir=log_dir, device=agent_cfg.device)
+    else:
+        # The network initializes on CPU before moving to the training device.
+        with torch.random.fork_rng(devices=[]):
+            torch.random.default_generator.manual_seed(args_cli.policy_init_seed)
+            runner = HIMOnPolicyRunner(env, agent_cfg.to_dict(), log_dir=log_dir, device=agent_cfg.device)
+        model_hash = hashlib.sha256()
+        for name, tensor in sorted(runner.alg.actor_critic.state_dict().items()):
+            model_hash.update(name.encode())
+            model_hash.update(tensor.detach().cpu().contiguous().numpy().tobytes())
+        print(f"[INFO] Initial policy seed: {args_cli.policy_init_seed}, SHA256: {model_hash.hexdigest()}")
     
     # load the checkpoint if resuming
     if agent_cfg.resume:

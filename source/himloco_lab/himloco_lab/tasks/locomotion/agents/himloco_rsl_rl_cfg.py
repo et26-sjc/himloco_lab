@@ -51,3 +51,45 @@ class Go1PDPPORunnerCfg(Go1PPORunnerCfg):
 @configclass
 class Go1PDStandingPPORunnerCfg(Go1PDPPORunnerCfg):
     experiment_name = "go1_rough_pd_standing"
+
+
+@configclass
+class Go1PDStandingSupportPPORunnerCfg(Go1PDStandingPPORunnerCfg):
+    experiment_name = "go1_rough_pd_standing_support"
+
+
+@configclass
+class Go1PDStandingSupportDRPPORunnerCfg(Go1PDStandingSupportPPORunnerCfg):
+    experiment_name = "go1_rough_pd_standing_support_dr"
+
+
+@configclass
+class Go1PDStandingTakeoverPPORunnerCfg(Go1PDStandingSupportPPORunnerCfg):
+    experiment_name = "go1_rough_pd_standing_takeover"
+
+
+@configclass
+class Go1PDStandingTakeoverDRPPORunnerCfg(Go1PDStandingTakeoverPPORunnerCfg):
+    experiment_name = "go1_rough_pd_standing_takeover_dr"
+
+
+@configclass
+class Go1PDStandingCurriculumPPORunnerCfg(Go1PDStandingSupportPPORunnerCfg):
+    experiment_name = "go1_rough_pd_standing_curriculum"
+    max_iterations = 12000
+    save_interval = 500
+
+
+@configclass
+class Go1PDStandingBalancePPORunnerCfg(Go1PDStandingSupportPPORunnerCfg):
+    experiment_name = "go1_rough_pd_standing_balance"
+
+
+@configclass
+class Go1PDStandingStraightPPORunnerCfg(Go1PDStandingBalancePPORunnerCfg):
+    experiment_name = "go1_rough_pd_standing_straight"
+
+
+@configclass
+class Go1PDStandingStraightYawPPORunnerCfg(Go1PDStandingStraightPPORunnerCfg):
+    experiment_name = "go1_rough_pd_standing_straight_yaw"

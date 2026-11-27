@@ -7,7 +7,9 @@ from isaaclab.app import AppLauncher
 parser = argparse.ArgumentParser()
 parser.add_argument('--num_envs', type=int, default=32)
 parser.add_argument('--task', choices=['Unitree-Go1-Velocity', 'Unitree-Go1-Velocity-PD',
-                                     'Unitree-Go1-Velocity-PD-Standing'],
+                                     'Unitree-Go1-Velocity-PD-Standing',
+                                     'Unitree-Go1-Velocity-PD-Standing-Straight',
+                                     'Unitree-Go1-Velocity-PD-Standing-Straight-Yaw'],
                     default='Unitree-Go1-Velocity')
 parser.add_argument('--flat', action='store_true', help='Nominal flat scene for standing/schedule diagnostics.')
 parser.add_argument('--output', default='logs/go1_validation')
@@ -73,12 +75,14 @@ def main():
     gravity = torch.tensor([0., 0., -1.], device=env.device).expand(args.num_envs, -1)
     torch.testing.assert_close(quat_apply_inverse(robot.data.root_quat_w.torch, gravity), robot.data.projected_gravity_b.torch)
     schedule_audit = None
-    if args.task.endswith('-Standing') and args.flat:
+    if args.flat and getattr(cfg.commands.base_velocity, 'standing_schedule', False):
         command = env.unwrapped.command_manager.get_term('base_velocity')
         self_standing = command.whole_episode_standing.clone()
         seen_middle = torch.zeros(env.num_envs, device=env.device, dtype=torch.bool)
         seen_motion = torch.zeros_like(seen_middle)
         standing_steps = torch.zeros(env.num_envs, device=env.device)
+        straight_steps = torch.zeros_like(standing_steps)
+        has_straight = hasattr(command, 'is_straight_env')
         assert command.effective_standing.all() and (command.command == 0).all()
         for _ in range(1000):
             _, _, _, done, _, _, _ = env.step(torch.zeros(env.num_envs, 12, device=env.device))
@@ -92,11 +96,21 @@ def main():
                 (command.command[:, :2].norm(dim=-1) <= 1.e-6) & (command.command[:, 2].abs() <= 1.e-6))
             if done.any():
                 assert command.effective_standing[done].all()
+            if has_straight:
+                straight = command.is_straight_env
+                straight_steps += straight
+                low, high = command.cfg.straight_vx_range
+                assert (command.command[straight, 1:] == 0.).all()
+                assert ((command.command[straight, 0] >= low) & (command.command[straight, 0] <= high)).all()
+                assert not (straight & (command.is_heading_env | command.effective_standing)).any()
         assert seen_motion[~self_standing].all() and seen_middle[~self_standing].all()
         assert (standing_steps > 0).all()
         schedule_audit = dict(initial_standing_episodes=int(self_standing.sum()),
                               motion_then_stop_count=int((seen_motion & seen_middle).sum()),
                               standing_steps_min=float(standing_steps.min()))
+        if has_straight:
+            schedule_audit['straight_env_count'] = int((straight_steps > 0).sum())
+            schedule_audit['straight_step_count'] = int(straight_steps.sum())
         env.reset()
     # Force all rows to timeout. A distinctive action proves final_obs precedes reset.
     env.episode_length_buf[:] = env.max_episode_length - 1
