@@ -18,3 +18,6 @@ go1_lab_deploy/go1_lab_deploy/unitree_legged_sdk_bin/lcm_position.cpp -text whit
 go1_lab_deploy/go1_lab_deploy/lcm_types/leg_control_data_lcmt.lcm -text whitespace=-blank-at-eol
 # This small standalone release must include actual JIT bytes without Git LFS.
 go1_lab_deploy/models/policy.pt -filter -diff -merge -text
+# GitHub public forks reject new LFS uploads. Keep this small baseline payload portable.
+baselines/go1_standing_v1/model_7500.pt -filter -diff -merge -text
+baselines/go1_standing_v1/policy.pt -filter -diff -merge -text

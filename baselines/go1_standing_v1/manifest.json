@@ -1,0 +1,100 @@
+{
+  "name": "go1-standing-v1-7500",
+  "status": "hardware-effective per user report; not a guarantee for all terrains",
+  "checkpoint_original": "/home/sjc/himloco_lab/logs/himloco_rsl_rl/go1_rough_pd_standing_curriculum/2026-11-25_21-48-26_go1_pd_standing_curriculum_seed1/model_7500.pt",
+  "source_base_commit": "7c8b24169283b14d41c3a6567a08f2cba55b0853",
+  "compatible_source_commit": "d8b2d3ce17a912d8f32fa91e12b18bd4e947058a",
+  "source_provenance": "Original saved environment class matches archived implementation. Original full untracked training tree was not captured; this release preserves a compatible reconstructed source snapshot, not exact historical code or bitwise retraining.",
+  "iteration": 7500,
+  "timesteps": 3072000000,
+  "effective_actuator_dr_progress": 0.0,
+  "effective_forward_speed_cap_m_s": 1.0,
+  "curriculum_state": {
+    "version": 1,
+    "config": {
+      "iterations": [
+        500,
+        1800,
+        4000,
+        5000
+      ],
+      "check_interval": 250,
+      "consecutive_windows": 2,
+      "min_samples": 1250,
+      "anchor_probability": 0.2,
+      "max_progress_step": 0.1,
+      "min_standing_support": 0.9,
+      "min_standing_heading_ok": 0.9,
+      "min_slow_motion_success": 0.7,
+      "max_slow_leg_contact": 0.1,
+      "max_flat_failure_rate": 0.1
+    },
+    "progress": 0.0,
+    "speed_index": 0,
+    "last_check": 7500,
+    "passing": 0,
+    "failing": 0,
+    "full_since": null
+  },
+  "optimizer_states_saved": [
+    "optimizer_state_dict",
+    "estimator_optimizer_state_dict"
+  ],
+  "wandb": {
+    "id": "c6k4hmtu",
+    "project": "himloco-go1-baseline_lab",
+    "group": "go1-standing",
+    "name": "go1_pd_standing_curriculum_seed1"
+  },
+  "versions": {
+    "workflow_label": "Isaac Lab 3.0 Early Access",
+    "python": "3.12.15",
+    "torch": "2.11.0+cu128",
+    "isaacsim_distribution": "6.1.0.0",
+    "isaaclab_distribution": "17.0.2",
+    "warp_distribution": "1.16.0"
+  },
+  "observation_contract": {
+    "current": 45,
+    "history": 270,
+    "history_order": "current_first",
+    "past_frames": 5,
+    "critic": 238,
+    "action": 12,
+    "last_action": "raw_normalized_policy_action"
+  },
+  "controller": {
+    "kp": 40.0,
+    "kd": 1.0,
+    "action_scale": 0.25,
+    "physics_dt_s": 0.005,
+    "decimation": 4,
+    "hip_thigh_effort_Nm": 23.7,
+    "calf_effort_Nm": 35.55
+  },
+  "reported_hardware_stop_intervals_rad": {
+    "hip": [
+      -1.067198,
+      1.067198
+    ],
+    "thigh": [
+      -1.067198,
+      4.521
+    ],
+    "calf": [
+      -2.838,
+      -0.817758
+    ]
+  },
+  "hardware_stop_source": "User-confirmed deployment copy; repository deployment guard still has earlier narrower bounds and is not changed by this archive.",
+  "sha256": {
+    "jit_validation.json": "3815e43983a73f5abb5bef2e74ed8f128e67c52b07ba4f2c2118bfd3ba1316e3",
+    "model_7500.pt": "a8c523c61e4fa45783d5839a90af6b13a7449a4b6e695ca4733e26b399eb6ecd",
+    "paired_eval_reference.json": "75fd1322b8d1690f4ce5b0de0e450a0e3a355135a2373513626b71050694b411",
+    "policy.pt": "49003d30602f6f8ba522c68e8b9326c07cb81ea440ae7ee48f8055da2cce224d",
+    "training/agent.yaml": "04c1c162ee7869f2313fd3e012cc3b6fe2dc0cf297a6d42e56cc53fd523b29bc",
+    "training/env.yaml": "441f8a4169ffc5299365b9b90cdff23a36b0f64f62ff72d2c0ac75567d0e7877",
+    "training/standing_curriculum_env_cfg.py": "a986a4e40d04ed3012fad0d5e68af5880ea679d713860fda4019685066cc2a8e",
+    "training_metrics.json": "a4d138f39f6bed080fcea7c1dd3cc4cbeaa3ec0f4af43f84ada74af79d97ea01"
+  }
+}

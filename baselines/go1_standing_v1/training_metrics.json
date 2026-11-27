@@ -1,0 +1,15 @@
+{
+  "window_iterations": [
+    7401,
+    7500
+  ],
+  "rows": 100,
+  "means": {
+    "Train/mean_reward": 26.53175617671013,
+    "Train/mean_episode_length": 997.4725,
+    "Curriculum/terrain_levels": 4.759370388984681,
+    "Curriculum/dr_progress": 0.0,
+    "Loss/learning_rate": 9.342343750000003e-05,
+    "Policy/mean_noise_std": 0.18818778723478316
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "backend": "CPU",
+  "strict_checkpoint_load": true,
+  "batches": {
+    "1": {
+      "shape": [
+        1,
+        12
+      ],
+      "max_abs_error": 0.0,
+      "mean_abs_error": 0.0
+    },
+    "17": {
+      "shape": [
+        17,
+        12
+      ],
+      "max_abs_error": 0.0,
+      "mean_abs_error": 0.0
+    },
+    "64": {
+      "shape": [
+        64,
+        12
+      ],
+      "max_abs_error": 0.0,
+      "mean_abs_error": 0.0
+    }
+  }
+}
